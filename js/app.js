@@ -11,15 +11,16 @@
 const AppState = {
   currentPage:        'dashboard',
   pendingDeleteId:    null,
+  pendingPermDeleteId: null,
   viewingMemoryId:    null,
   editingMemoryId:    null,
-  pendingPhotoFiles:  [],   // new File objects staged for upload
-  pendingPhotoURLs:   [],   // data URLs for preview (matches pendingPhotoFiles)
-  existingPhotoIds:   [],   // existing photo IDs kept during edit
-  existingPhotoURLs:  [],   // data URLs for existing photos in edit
-  lightboxPhotos:     [],   // { dataURL, caption } for the current lightbox session
+  pendingPhotoFiles:  [],
+  pendingPhotoURLs:   [],
+  existingPhotoIds:   [],
+  existingPhotoURLs:  [],
+  lightboxPhotos:     [],
   lightboxIndex:      0,
-  categoryFilter:     '',   // active category on categories page
+  categoryFilter:     '',
 };
 
 /* ═══════════════════════ DOM References ════════════════════ */
@@ -34,6 +35,7 @@ const pages = {
   favorites:  $('page-favorites'),
   categories: $('page-categories'),
   onthisday:  $('page-onthisday'),
+  trash:      $('page-trash'),
   settings:   $('page-settings'),
 };
 
@@ -66,6 +68,7 @@ function renderPage(page) {
     case 'favorites':  renderFavorites();   break;
     case 'categories': renderCategories();  break;
     case 'onthisday':  renderOnThisDay();   break;
+    case 'trash':      renderTrash();       break;
     case 'settings':   renderSettings();    break;
   }
 }
@@ -395,6 +398,104 @@ async function renderOnThisDay() {
   }
 
   container.appendChild(grid);
+}
+
+/* ═══════════════════════ Trash Page ════════════════════════ */
+
+async function renderTrash() {
+  const { getTrash }    = window.RewindStorage;
+  const { getAllPhotos } = window.RewindStorage;
+  const { formatDate, escapeHTML, categoryClass } = window.RewindUI;
+
+  const container  = $('trashContainer');
+  const emptyBtn   = $('emptyTrashBtn');
+  const trash      = getTrash().slice().sort((a, b) =>
+    (b.trashedAt || '').localeCompare(a.trashedAt || '')
+  );
+
+  emptyBtn.disabled = trash.length === 0;
+
+  container.innerHTML = '';
+
+  if (!trash.length) {
+    container.appendChild(window.RewindUI.renderEmptyState(
+      'Recycle Bin is empty',
+      'Deleted memories land here. You can restore or permanently delete them.'
+    ));
+    return;
+  }
+
+  // Load photos for trash items (stored under trash_${id} prefix)
+  const allPhotos = await getAllPhotos();
+
+  for (const memory of trash) {
+    // Photos live under key `trash_${memory.id}_N`
+    const photos = allPhotos.get(`trash_${memory.id}`) || [];
+    const photoHTML = photos.length
+      ? `<img class="trash-card-photo" src="${photos[0].dataURL}" alt="${escapeHTML(memory.title)}" loading="lazy" />`
+      : `<div class="trash-card-photo-placeholder">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+             <rect x="3" y="3" width="18" height="18" rx="2"/>
+             <circle cx="8.5" cy="8.5" r="1.5"/>
+             <path d="M21 15l-5-5L5 21"/>
+           </svg>
+         </div>`;
+
+    const trashedDate = memory.trashedAt
+      ? new Date(memory.trashedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : '';
+
+    const catHTML = memory.category
+      ? `<span class="memory-card-category cat--${categoryClass(memory.category)}">${escapeHTML(memory.category)}</span>`
+      : '';
+
+    const card = document.createElement('div');
+    card.className = 'trash-card';
+
+    card.innerHTML = `
+      ${photoHTML}
+      <div class="trash-card-body">
+        <div class="trash-card-header">
+          <h3 class="trash-card-title">${escapeHTML(memory.title)}</h3>
+          ${catHTML}
+        </div>
+        ${memory.description
+          ? `<p class="trash-card-desc">${escapeHTML(memory.description)}</p>`
+          : ''}
+        <div class="trash-card-meta">
+          <span class="trash-card-date">${formatDate(memory.date)}</span>
+          ${trashedDate ? `<span class="trash-card-trashed">Deleted ${trashedDate}</span>` : ''}
+        </div>
+        <div class="trash-card-actions">
+          <button class="btn btn-secondary btn-sm restore-btn" data-id="${memory.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            Restore
+          </button>
+          <button class="btn btn-danger btn-sm perm-delete-btn" data-id="${memory.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4h6v2"/>
+            </svg>
+            Delete Forever
+          </button>
+        </div>
+      </div>
+    `;
+
+    card.querySelector('.restore-btn').addEventListener('click', () =>
+      handleRestoreMemory(memory.id)
+    );
+    card.querySelector('.perm-delete-btn').addEventListener('click', () =>
+      confirmPermDelete(memory.id)
+    );
+
+    container.appendChild(card);
+  }
 }
 
 /* ═══════════════════════ Settings Page ══════════════════════ */
@@ -806,8 +907,11 @@ function lightboxPrev() {
   updateLightboxImage();
 }
 
-/* ═══════════════════════ Delete ════════════════════════════ */
+/* ═══════════════════════ Delete / Trash ═════════════════════ */
 
+/**
+ * "Delete" from the main app → move to Recycle Bin (soft delete).
+ */
 function confirmDelete(id) {
   AppState.pendingDeleteId = id;
   openModal('confirmModalBackdrop');
@@ -816,17 +920,83 @@ function confirmDelete(id) {
 async function executeDelete() {
   if (!AppState.pendingDeleteId) return;
   try {
-    await window.RewindMemories.deleteMemory(AppState.pendingDeleteId);
-    window.RewindUI.showToast('Memory deleted.', 'info');
+    await window.RewindMemories.trashMemory(AppState.pendingDeleteId);
+    window.RewindUI.showToast('Moved to Recycle Bin.', 'info');
     closeModal('confirmModalBackdrop');
     closeModal('viewModalBackdrop');
     AppState.pendingDeleteId = null;
     populateCategoryFilter();
     renderPage(AppState.currentPage);
+    updateTrashBadge();
   } catch (err) {
-    console.error('[Rewind] Delete error:', err);
-    window.RewindUI.showToast('Failed to delete memory.', 'error');
+    console.error('[Rewind] Trash error:', err);
+    window.RewindUI.showToast('Failed to move memory to trash.', 'error');
   }
+}
+
+/**
+ * Permanently delete from the Recycle Bin — shows the second confirm dialog.
+ */
+function confirmPermDelete(id) {
+  AppState.pendingPermDeleteId = id;
+  openModal('permDeleteModalBackdrop');
+}
+
+async function executePermDelete() {
+  if (!AppState.pendingPermDeleteId) return;
+  try {
+    await window.RewindMemories.permanentlyDelete(AppState.pendingPermDeleteId);
+    window.RewindUI.showToast('Memory permanently deleted.', 'info');
+    closeModal('permDeleteModalBackdrop');
+    AppState.pendingPermDeleteId = null;
+    renderTrash();
+    updateTrashBadge();
+  } catch (err) {
+    console.error('[Rewind] Perm delete error:', err);
+    window.RewindUI.showToast('Failed to permanently delete memory.', 'error');
+  }
+}
+
+async function handleEmptyTrash() {
+  const count = window.RewindStorage.getTrash().length;
+  if (!count) return;
+  openModal('emptyTrashModalBackdrop');
+}
+
+async function executeEmptyTrash() {
+  try {
+    await window.RewindMemories.emptyTrash();
+    window.RewindUI.showToast('Recycle Bin emptied.', 'info');
+    closeModal('emptyTrashModalBackdrop');
+    renderTrash();
+    updateTrashBadge();
+  } catch (err) {
+    console.error('[Rewind] Empty trash error:', err);
+    window.RewindUI.showToast('Failed to empty Recycle Bin.', 'error');
+  }
+}
+
+async function handleRestoreMemory(id) {
+  try {
+    await window.RewindMemories.restoreMemory(id);
+    window.RewindUI.showToast('Memory restored!', 'success');
+    renderTrash();
+    updateTrashBadge();
+    populateCategoryFilter();
+  } catch (err) {
+    console.error('[Rewind] Restore error:', err);
+    window.RewindUI.showToast('Failed to restore memory.', 'error');
+  }
+}
+
+/** Update the red badge count on the Recycle Bin nav item. */
+function updateTrashBadge() {
+  const count   = window.RewindStorage.getTrash().length;
+  const badges  = document.querySelectorAll('.trash-badge');
+  badges.forEach((b) => {
+    b.textContent   = count;
+    b.style.display = count > 0 ? '' : 'none';
+  });
 }
 
 /* ═══════════════════════ Favorite Toggle ════════════════════ */
@@ -915,11 +1085,13 @@ function handleImport(file) {
 }
 
 async function handleClearAll() {
-  if (!confirm('This will permanently delete ALL memories and photos. Are you sure?')) return;
+  if (!confirm('This will permanently delete ALL memories, photos, and the Recycle Bin. Are you sure?')) return;
   window.RewindStorage.saveMemories([]);
+  window.RewindStorage.saveTrash([]);
   await window.RewindStorage.clearAllPhotos();
   window.RewindUI.showToast('All data cleared.', 'info');
   populateCategoryFilter();
+  updateTrashBadge();
   renderPage(AppState.currentPage);
 }
 
@@ -1000,12 +1172,29 @@ function wireEvents() {
     if (e.target === $('lightbox')) closeLightbox();
   });
 
-  // Confirm delete dialog
+  // Confirm delete dialog (soft delete → trash)
   $('confirmDelete').addEventListener('click', executeDelete);
   $('confirmCancel').addEventListener('click', () => closeModal('confirmModalBackdrop'));
   $('confirmModalBackdrop').addEventListener('click', (e) => {
     if (e.target === $('confirmModalBackdrop')) closeModal('confirmModalBackdrop');
   });
+
+  // Permanent delete dialog
+  $('permDeleteConfirm').addEventListener('click', executePermDelete);
+  $('permDeleteCancel').addEventListener('click', () => closeModal('permDeleteModalBackdrop'));
+  $('permDeleteModalBackdrop').addEventListener('click', (e) => {
+    if (e.target === $('permDeleteModalBackdrop')) closeModal('permDeleteModalBackdrop');
+  });
+
+  // Empty trash dialog
+  $('emptyTrashConfirm').addEventListener('click', executeEmptyTrash);
+  $('emptyTrashCancel').addEventListener('click', () => closeModal('emptyTrashModalBackdrop'));
+  $('emptyTrashModalBackdrop').addEventListener('click', (e) => {
+    if (e.target === $('emptyTrashModalBackdrop')) closeModal('emptyTrashModalBackdrop');
+  });
+
+  // Empty trash button on the trash page
+  $('emptyTrashBtn').addEventListener('click', handleEmptyTrash);
 
   // Theme toggle (sidebar)
   $('themeToggle').addEventListener('click', () => {
@@ -1036,6 +1225,8 @@ function wireEvents() {
       closeModal('memoryModalBackdrop');
       closeModal('viewModalBackdrop');
       closeModal('confirmModalBackdrop');
+      closeModal('permDeleteModalBackdrop');
+      closeModal('emptyTrashModalBackdrop');
       closeMobileSidebar();
     }
     if ($('lightbox').classList.contains('open')) {
@@ -1056,6 +1247,7 @@ async function init() {
   initTheme();
   wireEvents();
   populateCategoryFilter();
+  updateTrashBadge();
   navigateTo('dashboard');
 }
 
@@ -1065,7 +1257,9 @@ window.RewindApp = {
   openEditModal,
   openViewModal,
   confirmDelete,
+  confirmPermDelete,
   handleToggleFavorite,
+  handleRestoreMemory,
   openLightbox,
   navigateTo,
 };

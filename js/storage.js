@@ -11,6 +11,7 @@
 /* ═══════════════════════ LocalStorage ═══════════════════════ */
 
 const MEMORIES_KEY = 'rewind_memories';
+const TRASH_KEY    = 'rewind_trash';
 const SETTINGS_KEY = 'rewind_settings';
 
 /** Return all saved memories. Always returns an array. */
@@ -30,6 +31,26 @@ function saveMemories(memories) {
     localStorage.setItem(MEMORIES_KEY, JSON.stringify(memories));
   } catch (err) {
     console.error('[Rewind] Failed to save memories:', err);
+    throw err;
+  }
+}
+
+/** Return all trashed memories. Always returns an array. */
+function getTrash() {
+  try {
+    const raw = localStorage.getItem(TRASH_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Persist the trash array. */
+function saveTrash(trash) {
+  try {
+    localStorage.setItem(TRASH_KEY, JSON.stringify(trash));
+  } catch (err) {
+    console.error('[Rewind] Failed to save trash:', err);
     throw err;
   }
 }
@@ -241,6 +262,51 @@ async function clearAllPhotos() {
   }
 }
 
+/**
+ * Copy all photos whose id starts with `fromPrefix` to new keys starting with `toPrefix`.
+ * Used when moving a memory into or out of the trash.
+ * @param {string} fromPrefix
+ * @param {string} toPrefix
+ */
+async function copyPhotosByPrefix(fromPrefix, toPrefix) {
+  try {
+    const db = await openDB();
+    // Collect records first, then write them
+    const records = await new Promise((resolve, reject) => {
+      const tx    = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req   = store.openCursor();
+      const found = [];
+      req.onsuccess = (event) => {
+        const cursor = event.target.result;
+        if (cursor) {
+          if (String(cursor.key).startsWith(fromPrefix + '_')) {
+            found.push({ ...cursor.value });
+          }
+          cursor.continue();
+        } else {
+          resolve(found);
+        }
+      };
+      req.onerror = (e) => reject(e.target.error);
+    });
+
+    // Write with new prefix
+    const writeTx    = db.transaction(STORE_NAME, 'readwrite');
+    const writeStore = writeTx.objectStore(STORE_NAME);
+    for (const record of records) {
+      const suffix = record.id.slice(fromPrefix.length); // e.g. '_0'
+      writeStore.put({ id: toPrefix + suffix, dataURL: record.dataURL });
+    }
+    await new Promise((resolve, reject) => {
+      writeTx.oncomplete = resolve;
+      writeTx.onerror    = (e) => reject(e.target.error);
+    });
+  } catch (err) {
+    console.error('[Rewind] copyPhotosByPrefix error:', err);
+  }
+}
+
 /** Read a File object as a base64 data URL. */
 function readFileAsDataURL(file) {
   return new Promise((resolve, reject) => {
@@ -255,11 +321,14 @@ function readFileAsDataURL(file) {
 window.RewindStorage = {
   getMemories,
   saveMemories,
+  getTrash,
+  saveTrash,
   getSettings,
   saveSettings,
   savePhoto,
   getPhoto,
   deletePhotosByPrefix,
+  copyPhotosByPrefix,
   getPhotosByMemory,
   getAllPhotos,
   clearAllPhotos,

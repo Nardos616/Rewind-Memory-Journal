@@ -92,13 +92,95 @@ function updateMemory(id, fields) {
 }
 
 /**
- * Delete a memory and all its photos.
+ * Move a memory to the trash (soft delete).
+ * Photos are copied to a `trash_${id}` namespace; originals are removed.
+ * @param {string} id
+ */
+async function trashMemory(id) {
+  const {
+    getMemories, saveMemories,
+    getTrash, saveTrash,
+    copyPhotosByPrefix, deletePhotosByPrefix,
+  } = window.RewindStorage;
+
+  const memories = getMemories();
+  const index    = memories.findIndex((m) => m.id === id);
+  if (index === -1) return;
+
+  const memory = { ...memories[index], trashedAt: new Date().toISOString() };
+
+  // Move metadata
+  saveMemories(memories.filter((m) => m.id !== id));
+
+  const trash = getTrash();
+  trash.push(memory);
+  saveTrash(trash);
+
+  // Copy photos to trash namespace, then remove originals
+  await copyPhotosByPrefix(id, `trash_${id}`);
+  await deletePhotosByPrefix(id);
+}
+
+/**
+ * Restore a trashed memory back to the active memories list.
+ * @param {string} id
+ */
+async function restoreMemory(id) {
+  const {
+    getMemories, saveMemories,
+    getTrash, saveTrash,
+    copyPhotosByPrefix, deletePhotosByPrefix,
+  } = window.RewindStorage;
+
+  const trash = getTrash();
+  const index = trash.findIndex((m) => m.id === id);
+  if (index === -1) return;
+
+  const memory = { ...trash[index] };
+  delete memory.trashedAt;
+
+  // Move metadata back
+  saveTrash(trash.filter((m) => m.id !== id));
+
+  const memories = getMemories();
+  memories.push(memory);
+  saveMemories(memories);
+
+  // Copy photos back from trash namespace, remove trash copies
+  await copyPhotosByPrefix(`trash_${id}`, id);
+  await deletePhotosByPrefix(`trash_${id}`);
+}
+
+/**
+ * Permanently delete a trashed memory and its photos.
+ * @param {string} id
+ */
+async function permanentlyDelete(id) {
+  const { getTrash, saveTrash, deletePhotosByPrefix } = window.RewindStorage;
+  saveTrash(getTrash().filter((m) => m.id !== id));
+  await deletePhotosByPrefix(`trash_${id}`);
+}
+
+/**
+ * Empty the entire trash — delete all trashed memories and their photos.
+ */
+async function emptyTrash() {
+  const { getTrash, saveTrash, deletePhotosByPrefix } = window.RewindStorage;
+  const trash = getTrash();
+  for (const m of trash) {
+    await deletePhotosByPrefix(`trash_${m.id}`);
+  }
+  saveTrash([]);
+}
+
+/**
+ * Hard-delete a memory from the active list and remove its photos.
+ * (Kept for internal use; the UI always routes through trashMemory first.)
  * @param {string} id
  */
 async function deleteMemory(id) {
   const { getMemories, saveMemories, deletePhotosByPrefix } = window.RewindStorage;
-  const memories = getMemories().filter((m) => m.id !== id);
-  saveMemories(memories);
+  saveMemories(getMemories().filter((m) => m.id !== id));
   await deletePhotosByPrefix(id);
 }
 
@@ -304,6 +386,10 @@ window.RewindMemories = {
   createMemory,
   updateMemory,
   deleteMemory,
+  trashMemory,
+  restoreMemory,
+  permanentlyDelete,
+  emptyTrash,
   toggleFavorite,
   saveMemoryPhotos,
   filterMemories,
