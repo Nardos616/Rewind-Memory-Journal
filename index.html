@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rewind — Personal Memory Journal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2"/>
+          <path d="M14 7v7l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M9 14a5 5 0 1 0 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">Rewind</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="timeline">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <line x1="12" y1="2" x2="12" y2="22"/>
+          <circle cx="12" cy="6" r="2.5"/>
+          <circle cx="12" cy="12" r="2.5"/>
+          <circle cx="12" cy="18" r="2.5"/>
+          <line x1="12" y1="6" x2="20" y2="6"/>
+          <line x1="12" y1="12" x2="4" y2="12"/>
+          <line x1="12" y1="18" x2="20" y2="18"/>
+        </svg>
+        <span>Timeline</span>
+      </a>
+      <a href="#" class="nav-item" data-page="gallery">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="M21 15l-5-5L5 21"/>
+        </svg>
+        <span>Gallery</span>
+      </a>
+      <a href="#" class="nav-item" data-page="favorites">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.065 6.065 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span>Favorites</span>
+      </a>
+      <a href="#" class="nav-item" data-page="categories">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Categories</span>
+      </a>
+      <a href="#" class="nav-item" data-page="onthisday">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <circle cx="12" cy="16" r="2"/>
+        </svg>
+        <span>On This Day</span>
+      </a>
+      <a href="#" class="nav-item" data-page="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span>Toggle Theme</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════ MOBILE HEADER ═══════════════════════ -->
+  <header class="mobile-header">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="mobile-logo">
+      <span>Rewind</span>
+    </div>
+    <button class="mobile-create-btn" id="mobileCreateBtn" aria-label="Create memory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ═══════════════════════ SIDEBAR OVERLAY ═══════════════════════ -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle" id="dashboardGreeting">Good morning — ready to remember?</p>
+        </div>
+        <button class="btn btn-primary" id="createMemoryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Memory
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--memories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statMemories">0</span>
+            <span class="stat-label">Total Memories</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--photos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPhotos">0</span>
+            <span class="stat-label">Total Photos</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--favorites">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.065 6.065 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statFavorites">0</span>
+            <span class="stat-label">Favorites</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--categories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="statCategories">0</span>
+            <span class="stat-label">Categories Used</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory of the Day -->
+      <div class="section-header">
+        <h2 class="section-title">Memory of the Day</h2>
+      </div>
+      <div id="memoryOfDay" class="memory-of-day"></div>
+
+      <!-- Recent Memories -->
+      <div class="section-header">
+        <h2 class="section-title">Recent Memories</h2>
+        <a href="#" class="section-link" data-page="timeline">View all →</a>
+      </div>
+      <div id="recentMemories" class="recent-memories-grid"></div>
+    </section>
+
+    <!-- ── TIMELINE PAGE ── -->
+    <section class="page" id="page-timeline">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title">Timeline</h1>
+          <p class="page-subtitle">Your story, in order</p>
+        </div>
+        <button class="btn btn-primary" id="timelineCreateBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Memory
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="timelineSearch" placeholder="Search memories…" autocomplete="off" />
+        </div>
+        <select class="filter-select" id="timelineCategoryFilter">
+          <option value="">All Categories</option>
+        </select>
+        <select class="filter-select" id="timelineSortOrder">
+          <option value="desc">Newest First</option>
+          <option value="asc">Oldest First</option>
+        </select>
+        <label class="filter-toggle">
+          <input type="checkbox" id="timelineFavFilter" />
+          <span>Favorites Only</span>
+        </label>
+      </div>
+
+      <div id="timelineContainer" class="timeline-container"></div>
+    </section>
+
+    <!-- ── GALLERY PAGE ── -->
+    <section class="page" id="page-gallery">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title">Gallery</h1>
+          <p class="page-subtitle">Memories through photos</p>
+        </div>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+
+    <!-- ── FAVORITES PAGE ── -->
+    <section class="page" id="page-favorites">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title">Favorites</h1>
+          <p class="page-subtitle">The moments that mean the most</p>
+        </div>
+      </div>
+      <div id="favoritesGrid" class="memories-grid"></div>
+    </section>
+
+    <!-- ── CATEGORIES PAGE ── -->
+    <section class="page" id="page-categories">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title">Categories</h1>
+          <p class="page-subtitle">Browse by topic</p>
+        </div>
+      </div>
+      <div id="categoriesOverview" class="categories-overview"></div>
+      <div id="categoryMemories" class="memories-grid" style="margin-top: 2rem;"></div>
+    </section>
+
+    <!-- ── ON THIS DAY PAGE ── -->
+    <section class="page" id="page-onthisday">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title">On This Day</h1>
+          <p class="page-subtitle" id="onThisDayDate"></p>
+        </div>
+      </div>
+      <div id="onThisDayContainer" class="memories-grid"></div>
+    </section>
+
+    <!-- ── SETTINGS PAGE ── -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">Manage your Rewind experience</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3 class="settings-card-title">Appearance</h3>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Dark Mode</span>
+              <span class="setting-desc">Switch between light and dark theme</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="darkModeToggle" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3 class="settings-card-title">Data</h3>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Export Memories</span>
+              <span class="setting-desc">Download all memories as a JSON file</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="exportBtn">Export</button>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Import Memories</span>
+              <span class="setting-desc">Restore from a JSON backup</span>
+            </div>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Import
+              <input type="file" id="importFile" accept=".json" style="display:none;" />
+            </label>
+          </div>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Clear All Data</span>
+              <span class="setting-desc">Permanently delete all memories and photos</span>
+            </div>
+            <button class="btn btn-danger btn-sm" id="clearAllBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3 class="settings-card-title">About</h3>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Rewind</span>
+              <span class="setting-desc">Version 1.0.0 — Personal Memory Journal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════ MODALS ═══════════════════════ -->
+
+  <!-- Create / Edit Memory Modal -->
+  <div class="modal-backdrop" id="memoryModalBackdrop">
+    <div class="modal" id="memoryModal" role="dialog" aria-modal="true" aria-labelledby="memoryModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="memoryModalTitle">New Memory</h2>
+        <button class="modal-close" id="memoryModalClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="memoryForm" novalidate>
+          <input type="hidden" id="memoryId" />
+
+          <div class="form-row">
+            <div class="form-group form-group--full">
+              <label class="form-label" for="memoryTitle">Title <span class="required">*</span></label>
+              <input class="form-input" type="text" id="memoryTitle" placeholder="Give this memory a name…" required />
+              <span class="form-error" id="titleError"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group form-group--half">
+              <label class="form-label" for="memoryDate">Date <span class="required">*</span></label>
+              <input class="form-input" type="date" id="memoryDate" required />
+            </div>
+            <div class="form-group form-group--half">
+              <label class="form-label" for="memoryCategory">Category</label>
+              <select class="form-input" id="memoryCategory">
+                <option value="">Select category…</option>
+                <option value="Personal">Personal</option>
+                <option value="Family">Family</option>
+                <option value="Friends">Friends</option>
+                <option value="Travel">Travel</option>
+                <option value="Education">Education</option>
+                <option value="Achievements">Achievements</option>
+                <option value="Special Moments">Special Moments</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group form-group--full">
+              <label class="form-label" for="memoryDescription">Description</label>
+              <textarea class="form-input form-textarea" id="memoryDescription" placeholder="Tell the story of this memory…" rows="5"></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group form-group--half">
+              <label class="form-label" for="memoryLocation">Location</label>
+              <input class="form-input" type="text" id="memoryLocation" placeholder="Where were you?" />
+            </div>
+            <div class="form-group form-group--half">
+              <label class="form-label" for="memoryTags">Tags</label>
+              <input class="form-input" type="text" id="memoryTags" placeholder="summer, birthday, 2024…" />
+              <span class="form-hint">Separate tags with commas</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group form-group--full">
+              <label class="form-label">Photos</label>
+              <div class="photo-upload-area" id="photoUploadArea">
+                <input type="file" id="photoInput" multiple accept="image/*" style="display:none;" />
+                <div class="photo-upload-placeholder" id="photoUploadPlaceholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  <span>Click or drag photos here</span>
+                  <small>PNG, JPG, WEBP up to 10 MB each</small>
+                </div>
+                <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group form-group--full">
+              <label class="favorite-toggle">
+                <input type="checkbox" id="memoryFavorite" />
+                <div class="favorite-toggle-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.065 6.065 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                <span>Mark as favorite</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="memoryModalCancel">Cancel</button>
+        <button class="btn btn-primary" id="memoryModalSave">Save Memory</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Memory Modal -->
+  <div class="modal-backdrop" id="viewModalBackdrop">
+    <div class="modal modal--wide" id="viewModal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="view-modal-header-content">
+          <span class="view-modal-category" id="viewCategory"></span>
+          <h2 class="modal-title" id="viewTitle"></h2>
+          <div class="view-modal-meta">
+            <span id="viewDate"></span>
+            <span id="viewLocation" class="view-location"></span>
+          </div>
+        </div>
+        <div class="view-modal-actions">
+          <button class="icon-btn" id="viewFavoriteBtn" title="Toggle favorite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.065 6.065 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </button>
+          <button class="icon-btn" id="viewEditBtn" title="Edit memory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="icon-btn icon-btn--danger" id="viewDeleteBtn" title="Delete memory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+          <button class="modal-close" id="viewModalClose" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="viewPhotosCarousel" class="view-photos-carousel"></div>
+        <p id="viewDescription" class="view-description"></p>
+        <div id="viewTags" class="view-tags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="lightbox-image-wrap">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+    <button class="lightbox-next" id="lightboxNext" aria-label="Next">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  <!-- Confirm Delete Dialog -->
+  <div class="modal-backdrop" id="confirmModalBackdrop">
+    <div class="modal modal--sm" id="confirmModal" role="alertdialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="modal-title">Delete Memory</h2>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">Are you sure you want to delete this memory? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JS Files -->
+  <script src="js/storage.js"></script>
+  <script src="js/memories.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
