@@ -6,40 +6,40 @@
 
 'use strict';
 
-/* ═══════════════════════ State ══════════════════════════════ */
+/* State  */
 
 const AppState = {
-  currentPage:        'dashboard',
-  pendingDeleteId:    null,
+  currentPage: 'dashboard',
+  pendingDeleteId: null,
   pendingPermDeleteId: null,
-  viewingMemoryId:    null,
-  editingMemoryId:    null,
-  pendingPhotoFiles:  [],
-  pendingPhotoURLs:   [],
-  existingPhotoIds:   [],
-  existingPhotoURLs:  [],
-  lightboxPhotos:     [],
-  lightboxIndex:      0,
-  categoryFilter:     '',
+  viewingMemoryId: null,
+  editingMemoryId: null,
+  pendingPhotoFiles: [],
+  pendingPhotoURLs: [],
+  existingPhotoIds: [],
+  existingPhotoURLs: [],
+  lightboxPhotos: [],
+  lightboxIndex: 0,
+  categoryFilter: '',
 };
 
-/* ═══════════════════════ DOM References ════════════════════ */
+// DOM References 
 
 const $ = (id) => document.getElementById(id);
 
 // Pages
 const pages = {
-  dashboard:  $('page-dashboard'),
-  timeline:   $('page-timeline'),
-  gallery:    $('page-gallery'),
-  favorites:  $('page-favorites'),
+  dashboard: $('page-dashboard'),
+  timeline: $('page-timeline'),
+  gallery: $('page-gallery'),
+  favorites: $('page-favorites'),
   categories: $('page-categories'),
-  onthisday:  $('page-onthisday'),
-  trash:      $('page-trash'),
-  settings:   $('page-settings'),
+  onthisday: $('page-onthisday'),
+  trash: $('page-trash'),
+  settings: $('page-settings'),
 };
 
-/* ═══════════════════════ Navigation ════════════════════════ */
+// Navigation
 
 function navigateTo(page) {
   if (!pages[page]) return;
@@ -62,19 +62,18 @@ function navigateTo(page) {
 
 function renderPage(page) {
   switch (page) {
-    case 'dashboard':  renderDashboard();   break;
-    case 'timeline':   renderTimeline();    break;
-    case 'gallery':    renderGallery();     break;
-    case 'favorites':  renderFavorites();   break;
-    case 'categories': renderCategories();  break;
-    case 'onthisday':  renderOnThisDay();   break;
-    case 'trash':      renderTrash();       break;
-    case 'settings':   renderSettings();    break;
+    case 'dashboard': renderDashboard(); break;
+    case 'timeline': renderTimeline(); break;
+    case 'gallery': renderGallery(); break;
+    case 'favorites': renderFavorites(); break;
+    case 'categories': renderCategories(); break;
+    case 'onthisday': renderOnThisDay(); break;
+    case 'trash': renderTrash(); break;
+    case 'settings': renderSettings(); break;
   }
 }
 
-/* ═══════════════════════ Dashboard ══════════════════════════ */
-
+// Dashboard
 async function renderDashboard() {
   const { getStats, getMemoryOfDay, filterMemories } = window.RewindMemories;
   const { renderMemoryCard, renderEmptyState, getGreeting, escapeHTML } = window.RewindUI;
@@ -85,9 +84,9 @@ async function renderDashboard() {
 
   // Stats
   const stats = getStats();
-  $('statMemories').textContent   = stats.total;
-  $('statPhotos').textContent     = stats.photos;
-  $('statFavorites').textContent  = stats.favorites;
+  $('statMemories').textContent = stats.total;
+  $('statPhotos').textContent = stats.photos;
+  $('statFavorites').textContent = stats.favorites;
   $('statCategories').textContent = stats.categories;
 
   // Load all photo data once for efficiency
@@ -154,19 +153,18 @@ async function renderDashboard() {
   }
 }
 
-/* ═══════════════════════ Timeline ═══════════════════════════ */
-
+// Timeline 
 async function renderTimeline() {
-  const { filterMemories }     = window.RewindMemories;
-  const { getAllPhotos }        = window.RewindStorage;
+  const { filterMemories } = window.RewindMemories;
+  const { getAllPhotos } = window.RewindStorage;
   const { renderTimelineItem, groupByYear, renderEmptyState } = window.RewindUI;
 
   const container = $('timelineContainer');
 
-  const query    = $('timelineSearch').value.trim();
+  const query = $('timelineSearch').value.trim();
   const category = $('timelineCategoryFilter').value;
-  const sort     = $('timelineSortOrder').value;
-  const favOnly  = $('timelineFavFilter').checked;
+  const sort = $('timelineSortOrder').value;
+  const favOnly = $('timelineFavFilter').checked;
 
   const memories = filterMemories({ query, category, favOnly, sortOrder: sort });
 
@@ -182,7 +180,7 @@ async function renderTimeline() {
   }
 
   const allPhotos = await getAllPhotos();
-  const groups    = groupByYear(memories);
+  const groups = groupByYear(memories);
 
   container.innerHTML = '';
 
@@ -196,7 +194,7 @@ async function renderTimeline() {
 
     for (const memory of mems) {
       const photos = allPhotos.get(memory.id) || [];
-      const url    = photos.length ? photos[0].dataURL : null;
+      const url = photos.length ? photos[0].dataURL : null;
       list.appendChild(renderTimelineItem(memory, url));
     }
 
@@ -223,18 +221,18 @@ function populateCategoryFilter() {
   });
 }
 
-/* ═══════════════════════ Gallery ════════════════════════════ */
+//Gallery 
 
 async function renderGallery() {
   const { filterMemories } = window.RewindMemories;
-  const { getAllPhotos }   = window.RewindStorage;
+  const { getAllPhotos } = window.RewindStorage;
   const { renderGalleryItem, renderEmptyState } = window.RewindUI;
 
   const grid = $('galleryGrid');
   grid.innerHTML = '';
 
   const allPhotos = await getAllPhotos();
-  const memories  = filterMemories({ sortOrder: 'desc' });
+  const memories = filterMemories({ sortOrder: 'desc' });
 
   // Build a flat array for lightbox
   AppState.lightboxPhotos = [];
@@ -260,11 +258,11 @@ async function renderGallery() {
   grid.appendChild(fragment);
 }
 
-/* ═══════════════════════ Favorites ══════════════════════════ */
+//  Favorites
 
 async function renderFavorites() {
   const { filterMemories } = window.RewindMemories;
-  const { getAllPhotos }    = window.RewindStorage;
+  const { getAllPhotos } = window.RewindStorage;
   const { renderMemoryCard, renderEmptyState } = window.RewindUI;
 
   const grid = $('favoritesGrid');
@@ -283,21 +281,21 @@ async function renderFavorites() {
   const allPhotos = await getAllPhotos();
   for (const memory of favorites) {
     const photos = allPhotos.get(memory.id) || [];
-    const url    = photos.length ? photos[0].dataURL : null;
+    const url = photos.length ? photos[0].dataURL : null;
     grid.appendChild(renderMemoryCard(memory, url));
   }
 }
 
-/* ═══════════════════════ Categories ════════════════════════ */
+// Categories 
 
 async function renderCategories() {
   const { getCategoryCounts, filterMemories } = window.RewindMemories;
-  const { getAllPhotos }   = window.RewindStorage;
+  const { getAllPhotos } = window.RewindStorage;
   const { renderMemoryCard, renderEmptyState, categoryDotClass } = window.RewindUI;
 
-  const overview    = $('categoriesOverview');
-  const memGrid     = $('categoryMemories');
-  const categories  = getCategoryCounts();
+  const overview = $('categoriesOverview');
+  const memGrid = $('categoryMemories');
+  const categories = getCategoryCounts();
 
   overview.innerHTML = '';
 
@@ -338,12 +336,12 @@ async function renderCategories() {
   // Show memories for selected category
   memGrid.innerHTML = '';
   if (AppState.categoryFilter) {
-    const filtered  = filterMemories({ category: AppState.categoryFilter, sortOrder: 'desc' });
+    const filtered = filterMemories({ category: AppState.categoryFilter, sortOrder: 'desc' });
     const allPhotos = await getAllPhotos();
 
     for (const memory of filtered) {
       const photos = allPhotos.get(memory.id) || [];
-      const url    = photos.length ? photos[0].dataURL : null;
+      const url = photos.length ? photos[0].dataURL : null;
       memGrid.appendChild(renderMemoryCard(memory, url));
     }
   }
@@ -352,12 +350,12 @@ async function renderCategories() {
 /* ═══════════════════════ On This Day ════════════════════════ */
 
 async function renderOnThisDay() {
-  const { getOnThisDay }   = window.RewindMemories;
-  const { getAllPhotos }    = window.RewindStorage;
+  const { getOnThisDay } = window.RewindMemories;
+  const { getAllPhotos } = window.RewindStorage;
   const { renderMemoryCard, renderEmptyState } = window.RewindUI;
 
   const container = $('onThisDayContainer');
-  const dateEl    = $('onThisDayDate');
+  const dateEl = $('onThisDayDate');
 
   const today = new Date();
   dateEl.textContent = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
@@ -373,8 +371,8 @@ async function renderOnThisDay() {
     <div class="on-this-day-text">
       <h3>On This Day</h3>
       <p>${memories.length
-        ? `You have ${memories.length} ${memories.length === 1 ? 'memory' : 'memories'} from this date in past years.`
-        : 'No memories found for today\'s date in past years.'}</p>
+      ? `You have ${memories.length} ${memories.length === 1 ? 'memory' : 'memories'} from this date in past years.`
+      : 'No memories found for today\'s date in past years.'}</p>
     </div>
   `;
   container.appendChild(banner);
@@ -387,13 +385,13 @@ async function renderOnThisDay() {
     return;
   }
 
-  const grid     = document.createElement('div');
+  const grid = document.createElement('div');
   grid.className = 'memories-grid';
 
   const allPhotos = await getAllPhotos();
   for (const memory of memories) {
     const photos = allPhotos.get(memory.id) || [];
-    const url    = photos.length ? photos[0].dataURL : null;
+    const url = photos.length ? photos[0].dataURL : null;
     grid.appendChild(renderMemoryCard(memory, url));
   }
 
@@ -403,13 +401,13 @@ async function renderOnThisDay() {
 /* ═══════════════════════ Trash Page ════════════════════════ */
 
 async function renderTrash() {
-  const { getTrash }    = window.RewindStorage;
+  const { getTrash } = window.RewindStorage;
   const { getAllPhotos } = window.RewindStorage;
   const { formatDate, escapeHTML, categoryClass } = window.RewindUI;
 
-  const container  = $('trashContainer');
-  const emptyBtn   = $('emptyTrashBtn');
-  const trash      = getTrash().slice().sort((a, b) =>
+  const container = $('trashContainer');
+  const emptyBtn = $('emptyTrashBtn');
+  const trash = getTrash().slice().sort((a, b) =>
     (b.trashedAt || '').localeCompare(a.trashedAt || '')
   );
 
@@ -460,8 +458,8 @@ async function renderTrash() {
           ${catHTML}
         </div>
         ${memory.description
-          ? `<p class="trash-card-desc">${escapeHTML(memory.description)}</p>`
-          : ''}
+        ? `<p class="trash-card-desc">${escapeHTML(memory.description)}</p>`
+        : ''}
         <div class="trash-card-meta">
           <span class="trash-card-date">${formatDate(memory.date)}</span>
           ${trashedDate ? `<span class="trash-card-trashed">Deleted ${trashedDate}</span>` : ''}
@@ -540,7 +538,7 @@ function initTheme() {
 function openCreateModal() {
   resetMemoryForm();
   $('memoryModalTitle').textContent = 'New Memory';
-  $('memoryModalSave').textContent  = 'Save Memory';
+  $('memoryModalSave').textContent = 'Save Memory';
   $('memoryDate').value = new Date().toISOString().slice(0, 10);
   openModal('memoryModalBackdrop');
 }
@@ -554,20 +552,20 @@ async function openEditModal(id) {
 
   resetMemoryForm();
 
-  AppState.editingMemoryId     = id;
-  AppState.existingPhotoIds    = [];
-  AppState.existingPhotoURLs   = [];
+  AppState.editingMemoryId = id;
+  AppState.existingPhotoIds = [];
+  AppState.existingPhotoURLs = [];
 
   $('memoryModalTitle').textContent = 'Edit Memory';
-  $('memoryModalSave').textContent  = 'Update Memory';
-  $('memoryId').value               = id;
-  $('memoryTitle').value            = memory.title;
-  $('memoryDate').value             = memory.date;
-  $('memoryCategory').value         = memory.category || '';
-  $('memoryDescription').value      = memory.description || '';
-  $('memoryLocation').value         = memory.location || '';
-  $('memoryTags').value             = (memory.tags || []).join(', ');
-  $('memoryFavorite').checked       = memory.favorite;
+  $('memoryModalSave').textContent = 'Update Memory';
+  $('memoryId').value = id;
+  $('memoryTitle').value = memory.title;
+  $('memoryDate').value = memory.date;
+  $('memoryCategory').value = memory.category || '';
+  $('memoryDescription').value = memory.description || '';
+  $('memoryLocation').value = memory.location || '';
+  $('memoryTags').value = (memory.tags || []).join(', ');
+  $('memoryFavorite').checked = memory.favorite;
 
   // Load existing photos
   const photos = await getPhotosByMemory(id);
@@ -582,13 +580,13 @@ async function openEditModal(id) {
 
 function resetMemoryForm() {
   $('memoryForm').reset();
-  $('memoryId').value             = '';
-  $('titleError').textContent     = '';
-  AppState.editingMemoryId        = null;
-  AppState.pendingPhotoFiles      = [];
-  AppState.pendingPhotoURLs       = [];
-  AppState.existingPhotoIds       = [];
-  AppState.existingPhotoURLs      = [];
+  $('memoryId').value = '';
+  $('titleError').textContent = '';
+  AppState.editingMemoryId = null;
+  AppState.pendingPhotoFiles = [];
+  AppState.pendingPhotoURLs = [];
+  AppState.existingPhotoIds = [];
+  AppState.existingPhotoURLs = [];
   $('photoPreviewGrid').innerHTML = '';
   $('photoUploadPlaceholder').style.display = 'flex';
 }
@@ -646,8 +644,8 @@ function rebuildPendingPreviews() {
   AppState.pendingPhotoURLs.forEach((url, idx) => {
     const item = document.createElement('div');
     item.className = 'photo-preview-item';
-    item.dataset.identifier  = idx;
-    item.dataset.isPending   = 'true';
+    item.dataset.identifier = idx;
+    item.dataset.isPending = 'true';
 
     item.innerHTML = `
       <img src="${url}" alt="Preview" />
@@ -689,14 +687,14 @@ async function handlePhotoFiles(files) {
 
     try {
       const dataURL = await readFileAsDataURL(file);
-      const index   = AppState.pendingPhotoFiles.length;
+      const index = AppState.pendingPhotoFiles.length;
       AppState.pendingPhotoFiles.push(file);
       AppState.pendingPhotoURLs.push(dataURL);
 
       const item = document.createElement('div');
       item.className = 'photo-preview-item';
       item.dataset.identifier = index;
-      item.dataset.isPending  = 'true';
+      item.dataset.isPending = 'true';
 
       item.innerHTML = `
         <img src="${dataURL}" alt="Preview" />
@@ -725,7 +723,7 @@ async function handlePhotoFiles(files) {
 /** Save or update a memory from the form. */
 async function saveMemoryFromForm() {
   const { createMemory, updateMemory, saveMemoryPhotos } = window.RewindMemories;
-  const { deletePhotosByPrefix, savePhoto }              = window.RewindStorage;
+  const { deletePhotosByPrefix, savePhoto } = window.RewindStorage;
 
   const title = $('memoryTitle').value.trim();
   if (!title) {
@@ -740,11 +738,11 @@ async function saveMemoryFromForm() {
   const fields = {
     title,
     description: $('memoryDescription').value,
-    date:        $('memoryDate').value,
-    category:    $('memoryCategory').value,
-    location:    $('memoryLocation').value,
-    tags:        $('memoryTags').value,
-    favorite:    $('memoryFavorite').checked,
+    date: $('memoryDate').value,
+    category: $('memoryCategory').value,
+    location: $('memoryLocation').value,
+    tags: $('memoryTags').value,
+    favorite: $('memoryFavorite').checked,
   };
 
   const isEdit = Boolean(AppState.editingMemoryId);
@@ -770,8 +768,8 @@ async function saveMemoryFromForm() {
       updateMemory(memoryId, { ...fields, photoCount: totalCount });
     } else {
       const memory = createMemory(fields);
-      memoryId     = memory.id;
-      const count  = await saveMemoryPhotos(memoryId, AppState.pendingPhotoFiles, 0);
+      memoryId = memory.id;
+      const count = await saveMemoryPhotos(memoryId, AppState.pendingPhotoFiles, 0);
       if (count > 0) {
         updateMemory(memoryId, { photoCount: count });
       }
@@ -786,9 +784,9 @@ async function saveMemoryFromForm() {
     if (AppState.currentPage !== 'dashboard') {
       // just update stats counters silently
       const stats = window.RewindMemories.getStats();
-      $('statMemories').textContent   = stats.total;
-      $('statPhotos').textContent     = stats.photos;
-      $('statFavorites').textContent  = stats.favorites;
+      $('statMemories').textContent = stats.total;
+      $('statPhotos').textContent = stats.photos;
+      $('statFavorites').textContent = stats.favorites;
       $('statCategories').textContent = stats.categories;
     }
 
@@ -801,8 +799,8 @@ async function saveMemoryFromForm() {
 /* ═══════════════════════ View Modal ════════════════════════ */
 
 async function openViewModal(id) {
-  const { getMemories }         = window.RewindStorage;
-  const { getPhotosByMemory }   = window.RewindStorage;
+  const { getMemories } = window.RewindStorage;
+  const { getPhotosByMemory } = window.RewindStorage;
   const { formatDate, categoryClass, escapeHTML } = window.RewindUI;
 
   const memory = getMemories().find((m) => m.id === id);
@@ -813,17 +811,17 @@ async function openViewModal(id) {
   // Update category badge safely
   const viewCatEl = $('viewCategory');
   if (memory.category) {
-    viewCatEl.textContent  = memory.category;
-    viewCatEl.className    = `view-modal-category cat--${categoryClass(memory.category)}`;
+    viewCatEl.textContent = memory.category;
+    viewCatEl.className = `view-modal-category cat--${categoryClass(memory.category)}`;
     viewCatEl.style.display = '';
   } else {
-    viewCatEl.textContent   = '';
-    viewCatEl.className     = 'view-modal-category';
+    viewCatEl.textContent = '';
+    viewCatEl.className = 'view-modal-category';
     viewCatEl.style.display = 'none';
   }
 
   $('viewTitle').textContent = memory.title;
-  $('viewDate').textContent  = formatDate(memory.date);
+  $('viewDate').textContent = formatDate(memory.date);
 
   const locEl = $('viewLocation');
   if (memory.location) {
@@ -891,8 +889,8 @@ function closeLightbox() {
 function updateLightboxImage() {
   const photo = AppState.lightboxPhotos[AppState.lightboxIndex];
   if (!photo) return;
-  $('lightboxImg').src         = photo.dataURL;
-  $('lightboxImg').alt         = photo.caption || '';
+  $('lightboxImg').src = photo.dataURL;
+  $('lightboxImg').alt = photo.caption || '';
   $('lightboxCaption').textContent = photo.caption || '';
 }
 
@@ -991,10 +989,10 @@ async function handleRestoreMemory(id) {
 
 /** Update the red badge count on the Recycle Bin nav item. */
 function updateTrashBadge() {
-  const count   = window.RewindStorage.getTrash().length;
-  const badges  = document.querySelectorAll('.trash-badge');
+  const count = window.RewindStorage.getTrash().length;
+  const badges = document.querySelectorAll('.trash-badge');
   badges.forEach((b) => {
-    b.textContent   = count;
+    b.textContent = count;
     b.style.display = count > 0 ? '' : 'none';
   });
 }
@@ -1058,9 +1056,9 @@ function closeMobileSidebar() {
 function handleExport() {
   const data = window.RewindMemories.exportMemories();
   const blob = new Blob([data], { type: 'application/json' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
   a.download = `rewind-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
@@ -1072,7 +1070,7 @@ function handleImport(file) {
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
-      const data  = JSON.parse(e.target.result);
+      const data = JSON.parse(e.target.result);
       const count = window.RewindMemories.importMemories(data);
       window.RewindUI.showToast(`Imported ${count} new ${count === 1 ? 'memory' : 'memories'}.`, 'success');
       populateCategoryFilter();
@@ -1119,9 +1117,9 @@ function wireEvents() {
   $('timelineCreateBtn').addEventListener('click', openCreateModal);
 
   // Memory form modal
-  $('memoryModalClose').addEventListener('click',   () => closeModal('memoryModalBackdrop'));
-  $('memoryModalCancel').addEventListener('click',  () => closeModal('memoryModalBackdrop'));
-  $('memoryModalSave').addEventListener('click',    saveMemoryFromForm);
+  $('memoryModalClose').addEventListener('click', () => closeModal('memoryModalBackdrop'));
+  $('memoryModalCancel').addEventListener('click', () => closeModal('memoryModalBackdrop'));
+  $('memoryModalSave').addEventListener('click', saveMemoryFromForm);
   $('memoryModalBackdrop').addEventListener('click', (e) => {
     if (e.target === $('memoryModalBackdrop')) closeModal('memoryModalBackdrop');
   });
@@ -1138,16 +1136,16 @@ function wireEvents() {
     }
   });
 
-  uploadArea.addEventListener('dragover',  (e) => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
-  uploadArea.addEventListener('dragleave', ()  => uploadArea.classList.remove('drag-over'));
-  uploadArea.addEventListener('drop',      (e) => {
+  uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+  uploadArea.addEventListener('drop', (e) => {
     e.preventDefault();
     uploadArea.classList.remove('drag-over');
     handlePhotoFiles([...e.dataTransfer.files]);
   });
 
   // View modal
-  $('viewModalClose').addEventListener('click',  () => closeModal('viewModalBackdrop'));
+  $('viewModalClose').addEventListener('click', () => closeModal('viewModalBackdrop'));
   $('viewModalBackdrop').addEventListener('click', (e) => {
     if (e.target === $('viewModalBackdrop')) closeModal('viewModalBackdrop');
   });
@@ -1166,8 +1164,8 @@ function wireEvents() {
 
   // Lightbox
   $('lightboxClose').addEventListener('click', closeLightbox);
-  $('lightboxNext').addEventListener('click',  lightboxNext);
-  $('lightboxPrev').addEventListener('click',  lightboxPrev);
+  $('lightboxNext').addEventListener('click', lightboxNext);
+  $('lightboxPrev').addEventListener('click', lightboxPrev);
   $('lightbox').addEventListener('click', (e) => {
     if (e.target === $('lightbox')) closeLightbox();
   });
@@ -1208,10 +1206,10 @@ function wireEvents() {
   $('sidebarOverlay').addEventListener('click', closeMobileSidebar);
 
   // Timeline filters
-  $('timelineSearch').addEventListener('input',          () => renderTimeline());
+  $('timelineSearch').addEventListener('input', () => renderTimeline());
   $('timelineCategoryFilter').addEventListener('change', () => renderTimeline());
-  $('timelineSortOrder').addEventListener('change',      () => renderTimeline());
-  $('timelineFavFilter').addEventListener('change',      () => renderTimeline());
+  $('timelineSortOrder').addEventListener('change', () => renderTimeline());
+  $('timelineFavFilter').addEventListener('change', () => renderTimeline());
 
   // Settings
   $('exportBtn').addEventListener('click', handleExport);
@@ -1231,7 +1229,7 @@ function wireEvents() {
     }
     if ($('lightbox').classList.contains('open')) {
       if (e.key === 'ArrowRight') lightboxNext();
-      if (e.key === 'ArrowLeft')  lightboxPrev();
+      if (e.key === 'ArrowLeft') lightboxPrev();
     }
   });
 

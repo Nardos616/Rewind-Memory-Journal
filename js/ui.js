@@ -6,7 +6,7 @@
 
 'use strict';
 
-/* ═══════════════════════ Utility ════════════════════════════ */
+//Utility 
 
 /**
  * Format a YYYY-MM-DD string to a human-readable date.
@@ -20,21 +20,17 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-/**
- * Return a CSS class key from a category name.
- */
+// Return a CSS class key from a category name.
 function categoryClass(category) {
   return category ? category.replace(/\s+/g, '_') : '';
 }
 
-/**
- * Return the dot color class for a category.
- */
+//Return the dot color class for a category.
 function categoryDotClass(category) {
   return `cat-dot--${categoryClass(category)}`;
 }
 
-/* ═══════════════════════ Toast ══════════════════════════════ */
+//Toast
 
 /**
  * Show a toast notification.
@@ -47,7 +43,7 @@ function showToast(message, type = 'info') {
 
   const checkSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
   const crossSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-  const infoSVG  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>`;
+  const infoSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>`;
 
   const iconMap = { success: checkSVG, error: crossSVG, info: infoSVG };
 
@@ -66,7 +62,7 @@ function showToast(message, type = 'info') {
   }, 3200);
 }
 
-/* ═══════════════════════ Category Badge ════════════════════ */
+// Category Badge 
 
 function categoryBadgeHTML(category) {
   if (!category) return '';
@@ -78,7 +74,7 @@ function viewCategoryBadgeHTML(category) {
   return `<span class="view-modal-category cat--${categoryClass(category)}">${category}</span>`;
 }
 
-/* ═══════════════════════ Memory Card ════════════════════════ */
+// Memory Card
 
 /**
  * Render a compact memory card (used in grid layouts).
@@ -137,7 +133,7 @@ function renderMemoryCard(memory, photoURL) {
   return card;
 }
 
-/* ═══════════════════════ Timeline Item ══════════════════════ */
+// Timeline Item 
 
 /**
  * Render a timeline card entry.
@@ -232,7 +228,7 @@ function renderTimelineItem(memory, photoURL) {
   return item;
 }
 
-/* ═══════════════════════ Gallery Item ══════════════════════ */
+//Gallery Item 
 
 /**
  * Render a single gallery photo item.
@@ -259,7 +255,7 @@ function renderGalleryItem(dataURL, memoryTitle, photoIndex) {
   return item;
 }
 
-/* ═══════════════════════ Timeline Rendering ════════════════ */
+//Timeline Rendering 
 
 /**
  * Group memories by year.
@@ -276,7 +272,7 @@ function groupByYear(memories) {
   return map;
 }
 
-/* ═══════════════════════ Empty State ════════════════════════ */
+// Empty State 
 
 /**
  * Create an empty-state element.
@@ -303,7 +299,7 @@ function renderEmptyState(title, desc, showCTA = false) {
   return el;
 }
 
-/* ═══════════════════════ Greeting ══════════════════════════ */
+//Greeting
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -312,7 +308,7 @@ function getGreeting() {
   return 'Good evening — time to reflect.';
 }
 
-/* ═══════════════════════ Security ══════════════════════════ */
+// Security
 
 /** Escape user content for safe insertion as HTML text. */
 function escapeHTML(str) {
