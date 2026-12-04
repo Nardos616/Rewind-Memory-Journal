@@ -1,15 +1,11 @@
-/**
- * ui.js
- * All UI rendering functions for Rewind.
- * Functions receive data and return or insert DOM nodes.
- */
+// ui.js — All UI rendering functions. Receives data, returns/inserts DOM nodes.
 
 'use strict';
 
-//Utility 
+/* ── Utilities ───────────────────────────────────────────────── */
 
 /**
- * Format a YYYY-MM-DD string to a human-readable date.
+ * Formats a YYYY-MM-DD string into a human-readable date.
  * @param {string} dateStr
  * @returns {string}
  */
@@ -20,20 +16,20 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-// Return a CSS class key from a category name.
+/** Converts a category name to a safe CSS class key (spaces → underscores). */
 function categoryClass(category) {
   return category ? category.replace(/\s+/g, '_') : '';
 }
 
-//Return the dot color class for a category.
+/** Returns the dot-color CSS class for a category. */
 function categoryDotClass(category) {
   return `cat-dot--${categoryClass(category)}`;
 }
 
-//Toast
+/* ── Toast ───────────────────────────────────────────────────── */
 
 /**
- * Show a toast notification.
+ * Shows a toast notification.
  * @param {string} message
  * @param {'success'|'error'|'info'} type
  */
@@ -43,7 +39,7 @@ function showToast(message, type = 'info') {
 
   const checkSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
   const crossSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-  const infoSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>`;
+  const infoSVG  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>`;
 
   const iconMap = { success: checkSVG, error: crossSVG, info: infoSVG };
 
@@ -62,24 +58,26 @@ function showToast(message, type = 'info') {
   }, 3200);
 }
 
-// Category Badge 
+/* ── Category badges ─────────────────────────────────────────── */
 
+/** Returns the HTML string for a category badge on a memory card. */
 function categoryBadgeHTML(category) {
   if (!category) return '';
   return `<span class="memory-card-category cat--${categoryClass(category)}">${category}</span>`;
 }
 
+/** Returns the HTML string for a category badge in the view modal. */
 function viewCategoryBadgeHTML(category) {
   if (!category) return '';
   return `<span class="view-modal-category cat--${categoryClass(category)}">${category}</span>`;
 }
 
-// Memory Card
+/* ── Memory card ─────────────────────────────────────────────── */
 
 /**
- * Render a compact memory card (used in grid layouts).
+ * Renders a compact memory card for use in grid layouts.
  * @param {object}      memory
- * @param {string|null} photoURL  - first photo data URL or null
+ * @param {string|null} photoURL - First photo data URL, or null.
  * @returns {HTMLElement}
  */
 function renderMemoryCard(memory, photoURL) {
@@ -118,13 +116,12 @@ function renderMemoryCard(memory, photoURL) {
     </div>
   `;
 
-  // Open view modal on card click (excluding favorite button)
+  // Clicking the card opens the view modal; the favorite button is excluded.
   card.addEventListener('click', (e) => {
     if (e.target.closest('.memory-card-favorite')) return;
     window.RewindApp.openViewModal(memory.id);
   });
 
-  // Favorite toggle
   card.querySelector('.memory-card-favorite').addEventListener('click', (e) => {
     e.stopPropagation();
     window.RewindApp.handleToggleFavorite(memory.id);
@@ -133,10 +130,10 @@ function renderMemoryCard(memory, photoURL) {
   return card;
 }
 
-// Timeline Item 
+/* ── Timeline item ───────────────────────────────────────────── */
 
 /**
- * Render a timeline card entry.
+ * Renders a single timeline card entry.
  * @param {object}      memory
  * @param {string|null} photoURL
  * @returns {HTMLElement}
@@ -204,7 +201,7 @@ function renderTimelineItem(memory, photoURL) {
     </div>
   `;
 
-  // Click on card → view modal
+  // Clicking the card body opens the view modal; action buttons are excluded.
   item.querySelector('.timeline-card').addEventListener('click', (e) => {
     if (e.target.closest('.timeline-card-actions')) return;
     window.RewindApp.openViewModal(memory.id);
@@ -228,13 +225,13 @@ function renderTimelineItem(memory, photoURL) {
   return item;
 }
 
-//Gallery Item 
+/* ── Gallery item ────────────────────────────────────────────── */
 
 /**
- * Render a single gallery photo item.
+ * Renders a single photo tile for the gallery grid.
  * @param {string} dataURL
  * @param {string} memoryTitle
- * @param {number} photoIndex - index in the global lightbox array
+ * @param {number} photoIndex - Index into the current lightbox array.
  * @returns {HTMLElement}
  */
 function renderGalleryItem(dataURL, memoryTitle, photoIndex) {
@@ -255,11 +252,11 @@ function renderGalleryItem(dataURL, memoryTitle, photoIndex) {
   return item;
 }
 
-//Timeline Rendering 
+/* ── Grouping ────────────────────────────────────────────────── */
 
 /**
- * Group memories by year.
- * @param {object[]} memories - sorted
+ * Groups a sorted memories array by year.
+ * @param {object[]} memories
  * @returns {Map<number, object[]>}
  */
 function groupByYear(memories) {
@@ -272,13 +269,13 @@ function groupByYear(memories) {
   return map;
 }
 
-// Empty State 
+/* ── Empty state ─────────────────────────────────────────────── */
 
 /**
- * Create an empty-state element.
- * @param {string} title
- * @param {string} desc
- * @param {boolean} showCTA
+ * Creates an empty-state placeholder element.
+ * @param {string}  title
+ * @param {string}  desc
+ * @param {boolean} showCTA - If true, shows a "Create First Memory" button.
  * @returns {HTMLElement}
  */
 function renderEmptyState(title, desc, showCTA = false) {
@@ -299,8 +296,9 @@ function renderEmptyState(title, desc, showCTA = false) {
   return el;
 }
 
-//Greeting
+/* ── Greeting ────────────────────────────────────────────────── */
 
+/** Returns a time-of-day greeting string. */
 function getGreeting() {
   const hour = new Date().getHours();
   if (hour < 12) return 'Good morning — ready to remember?';
@@ -308,9 +306,9 @@ function getGreeting() {
   return 'Good evening — time to reflect.';
 }
 
-// Security
+/* ── Security ────────────────────────────────────────────────── */
 
-/** Escape user content for safe insertion as HTML text. */
+/** Escapes user content before inserting it as HTML text. */
 function escapeHTML(str) {
   if (!str) return '';
   return String(str)
@@ -321,7 +319,6 @@ function escapeHTML(str) {
     .replace(/'/g, '&#39;');
 }
 
-// Expose globally
 window.RewindUI = {
   formatDate,
   categoryClass,
