@@ -347,7 +347,7 @@ async function renderCategories() {
   }
 }
 
-/* ═══════════════════════ On This Day ════════════════════════ */
+//On This Day
 
 async function renderOnThisDay() {
   const { getOnThisDay } = window.RewindMemories;
@@ -397,9 +397,7 @@ async function renderOnThisDay() {
 
   container.appendChild(grid);
 }
-
-/* ═══════════════════════ Trash Page ════════════════════════ */
-
+//Trash Page 
 async function renderTrash() {
   const { getTrash } = window.RewindStorage;
   const { getAllPhotos } = window.RewindStorage;
@@ -496,7 +494,7 @@ async function renderTrash() {
   }
 }
 
-/* ═══════════════════════ Settings Page ══════════════════════ */
+// Settings Page
 
 function renderSettings() {
   const { getSettings } = window.RewindStorage;
@@ -511,7 +509,7 @@ function renderSettings() {
   }
 }
 
-/* ═══════════════════════ Theme ══════════════════════════════ */
+// Theme
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -533,7 +531,7 @@ function initTheme() {
   }
 }
 
-/* ═══════════════════════ Create / Edit Modal ════════════════ */
+// Create / Edit Modal 
 
 function openCreateModal() {
   resetMemoryForm();
@@ -796,7 +794,7 @@ async function saveMemoryFromForm() {
   }
 }
 
-/* ═══════════════════════ View Modal ════════════════════════ */
+//View Modal 
 
 async function openViewModal(id) {
   const { getMemories } = window.RewindStorage;
@@ -867,7 +865,7 @@ async function openViewModal(id) {
   openModal('viewModalBackdrop');
 }
 
-/* ═══════════════════════ Lightbox ═══════════════════════════ */
+// Lightbox
 
 function openLightbox(index) {
   const photos = AppState.lightboxPhotos;
@@ -905,7 +903,7 @@ function lightboxPrev() {
   updateLightboxImage();
 }
 
-/* ═══════════════════════ Delete / Trash ═════════════════════ */
+//Delete / Trash
 
 /**
  * "Delete" from the main app → move to Recycle Bin (soft delete).
@@ -997,7 +995,7 @@ function updateTrashBadge() {
   });
 }
 
-/* ═══════════════════════ Favorite Toggle ════════════════════ */
+// Favorite Toggle 
 
 function handleToggleFavorite(id) {
   const updated = window.RewindMemories.toggleFavorite(id);
@@ -1017,7 +1015,7 @@ function handleToggleFavorite(id) {
   renderPage(AppState.currentPage);
 }
 
-/* ═══════════════════════ Modal Helpers ══════════════════════ */
+//Modal Helpers 
 
 function openModal(backdropId) {
   const backdrop = $(backdropId);
@@ -1037,8 +1035,7 @@ function closeModal(backdropId) {
   }
 }
 
-/* ═══════════════════════ Mobile Sidebar ════════════════════ */
-
+// Mobile Sidebar
 function openMobileSidebar() {
   $('sidebar').classList.add('mobile-open');
   $('sidebarOverlay').classList.add('active');
@@ -1051,7 +1048,7 @@ function closeMobileSidebar() {
   document.body.style.overflow = '';
 }
 
-/* ═══════════════════════ Settings Actions ═══════════════════ */
+//Settings Actions 
 
 function handleExport() {
   const data = window.RewindMemories.exportMemories();
@@ -1093,7 +1090,7 @@ async function handleClearAll() {
   renderPage(AppState.currentPage);
 }
 
-/* ═══════════════════════ Event Wiring ═══════════════════════ */
+//Event Wiring
 
 function wireEvents() {
   // Sidebar navigation
@@ -1239,7 +1236,7 @@ function wireEvents() {
   });
 }
 
-/* ═══════════════════════ Boot ═══════════════════════════════ */
+//  Boot
 
 async function init() {
   initTheme();

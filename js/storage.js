@@ -8,10 +8,9 @@
 
 'use strict';
 
-/* ═══════════════════════ LocalStorage ═══════════════════════ */
-
+// LocalStorage 
 const MEMORIES_KEY = 'rewind_memories';
-const TRASH_KEY    = 'rewind_trash';
+const TRASH_KEY = 'rewind_trash';
 const SETTINGS_KEY = 'rewind_settings';
 
 /** Return all saved memories. Always returns an array. */
@@ -74,9 +73,9 @@ function saveSettings(settings) {
   }
 }
 
-/* ═══════════════════════ IndexedDB ═══════════════════════════ */
+// IndexedDB 
 
-const DB_NAME    = 'RewindPhotoDB';
+const DB_NAME = 'RewindPhotoDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'photos';
 
@@ -117,11 +116,11 @@ function openDB() {
 async function savePhoto(id, dataURL) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx    = db.transaction(STORE_NAME, 'readwrite');
+    const tx = db.transaction(STORE_NAME, 'readwrite');
     const store = tx.objectStore(STORE_NAME);
-    const req   = store.put({ id, dataURL });
+    const req = store.put({ id, dataURL });
     req.onsuccess = () => resolve();
-    req.onerror   = (e) => reject(e.target.error);
+    req.onerror = (e) => reject(e.target.error);
   });
 }
 
@@ -133,11 +132,11 @@ async function getPhoto(id) {
   try {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx    = db.transaction(STORE_NAME, 'readonly');
+      const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
-      const req   = store.get(id);
+      const req = store.get(id);
       req.onsuccess = () => resolve(req.result ? req.result.dataURL : null);
-      req.onerror   = (e) => reject(e.target.error);
+      req.onerror = (e) => reject(e.target.error);
     });
   } catch {
     return null;
@@ -152,9 +151,9 @@ async function deletePhotosByPrefix(prefix) {
   try {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx    = db.transaction(STORE_NAME, 'readwrite');
+      const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      const req   = store.openCursor();
+      const req = store.openCursor();
       req.onsuccess = (event) => {
         const cursor = event.target.result;
         if (cursor) {
@@ -181,9 +180,9 @@ async function getPhotosByMemory(memoryId) {
   try {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx    = db.transaction(STORE_NAME, 'readonly');
+      const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
-      const req   = store.openCursor();
+      const req = store.openCursor();
       const results = [];
       req.onsuccess = (event) => {
         const cursor = event.target.result;
@@ -217,9 +216,9 @@ async function getAllPhotos() {
   try {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx    = db.transaction(STORE_NAME, 'readonly');
+      const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
-      const req   = store.getAll();
+      const req = store.getAll();
       req.onsuccess = () => {
         const map = new Map();
         for (const record of req.result) {
@@ -251,11 +250,11 @@ async function clearAllPhotos() {
   try {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx    = db.transaction(STORE_NAME, 'readwrite');
+      const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      const req   = store.clear();
+      const req = store.clear();
       req.onsuccess = () => resolve();
-      req.onerror   = (e) => reject(e.target.error);
+      req.onerror = (e) => reject(e.target.error);
     });
   } catch (err) {
     console.error('[Rewind] clearAllPhotos error:', err);
@@ -273,9 +272,9 @@ async function copyPhotosByPrefix(fromPrefix, toPrefix) {
     const db = await openDB();
     // Collect records first, then write them
     const records = await new Promise((resolve, reject) => {
-      const tx    = db.transaction(STORE_NAME, 'readonly');
+      const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
-      const req   = store.openCursor();
+      const req = store.openCursor();
       const found = [];
       req.onsuccess = (event) => {
         const cursor = event.target.result;
@@ -292,7 +291,7 @@ async function copyPhotosByPrefix(fromPrefix, toPrefix) {
     });
 
     // Write with new prefix
-    const writeTx    = db.transaction(STORE_NAME, 'readwrite');
+    const writeTx = db.transaction(STORE_NAME, 'readwrite');
     const writeStore = writeTx.objectStore(STORE_NAME);
     for (const record of records) {
       const suffix = record.id.slice(fromPrefix.length); // e.g. '_0'
@@ -300,7 +299,7 @@ async function copyPhotosByPrefix(fromPrefix, toPrefix) {
     }
     await new Promise((resolve, reject) => {
       writeTx.oncomplete = resolve;
-      writeTx.onerror    = (e) => reject(e.target.error);
+      writeTx.onerror = (e) => reject(e.target.error);
     });
   } catch (err) {
     console.error('[Rewind] copyPhotosByPrefix error:', err);
@@ -311,8 +310,8 @@ async function copyPhotosByPrefix(fromPrefix, toPrefix) {
 function readFileAsDataURL(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload  = (e) => resolve(e.target.result);
-    reader.onerror = ()  => reject(new Error('Could not read file'));
+    reader.onload = (e) => resolve(e.target.result);
+    reader.onerror = () => reject(new Error('Could not read file'));
     reader.readAsDataURL(file);
   });
 }

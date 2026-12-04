@@ -6,7 +6,7 @@
 
 'use strict';
 
-/* ═══════════════════════ Helpers ═══════════════════════════ */
+// Helpers
 
 /** Generate a simple unique id string. */
 function generateId() {
@@ -28,7 +28,7 @@ function parseTags(tagsStr) {
     .filter(Boolean);
 }
 
-/* ═══════════════════════ CRUD ═══════════════════════════════ */
+//CRUD
 
 /**
  * Create a new memory object.
@@ -41,17 +41,17 @@ function createMemory(fields) {
   const { getMemories, saveMemories } = window.RewindStorage;
 
   const memory = {
-    id:          generateId(),
-    title:       (fields.title        || '').trim(),
-    description: (fields.description  || '').trim(),
-    date:        normaliseDate(fields.date),
-    category:    (fields.category     || '').trim(),
-    location:    (fields.location     || '').trim(),
-    tags:        parseTags(fields.tags),
-    favorite:    Boolean(fields.favorite),
-    photoCount:  0,          // updated after photos are saved
-    createdAt:   new Date().toISOString(),
-    updatedAt:   new Date().toISOString(),
+    id: generateId(),
+    title: (fields.title || '').trim(),
+    description: (fields.description || '').trim(),
+    date: normaliseDate(fields.date),
+    category: (fields.category || '').trim(),
+    location: (fields.location || '').trim(),
+    tags: parseTags(fields.tags),
+    favorite: Boolean(fields.favorite),
+    photoCount: 0,          // updated after photos are saved
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
 
   const memories = getMemories();
@@ -70,20 +70,20 @@ function createMemory(fields) {
 function updateMemory(id, fields) {
   const { getMemories, saveMemories } = window.RewindStorage;
   const memories = getMemories();
-  const index    = memories.findIndex((m) => m.id === id);
+  const index = memories.findIndex((m) => m.id === id);
   if (index === -1) return null;
 
   const updated = {
     ...memories[index],
-    title:       (fields.title        !== undefined) ? (fields.title       || '').trim()     : memories[index].title,
-    description: (fields.description  !== undefined) ? (fields.description || '').trim()     : memories[index].description,
-    date:        (fields.date         !== undefined) ? normaliseDate(fields.date)             : memories[index].date,
-    category:    (fields.category     !== undefined) ? (fields.category    || '').trim()     : memories[index].category,
-    location:    (fields.location     !== undefined) ? (fields.location    || '').trim()     : memories[index].location,
-    tags:        (fields.tags         !== undefined) ? parseTags(fields.tags)                : memories[index].tags,
-    favorite:    (fields.favorite     !== undefined) ? Boolean(fields.favorite)              : memories[index].favorite,
-    photoCount:  (fields.photoCount   !== undefined) ? fields.photoCount                     : memories[index].photoCount,
-    updatedAt:   new Date().toISOString(),
+    title: (fields.title !== undefined) ? (fields.title || '').trim() : memories[index].title,
+    description: (fields.description !== undefined) ? (fields.description || '').trim() : memories[index].description,
+    date: (fields.date !== undefined) ? normaliseDate(fields.date) : memories[index].date,
+    category: (fields.category !== undefined) ? (fields.category || '').trim() : memories[index].category,
+    location: (fields.location !== undefined) ? (fields.location || '').trim() : memories[index].location,
+    tags: (fields.tags !== undefined) ? parseTags(fields.tags) : memories[index].tags,
+    favorite: (fields.favorite !== undefined) ? Boolean(fields.favorite) : memories[index].favorite,
+    photoCount: (fields.photoCount !== undefined) ? fields.photoCount : memories[index].photoCount,
+    updatedAt: new Date().toISOString(),
   };
 
   memories[index] = updated;
@@ -104,7 +104,7 @@ async function trashMemory(id) {
   } = window.RewindStorage;
 
   const memories = getMemories();
-  const index    = memories.findIndex((m) => m.id === id);
+  const index = memories.findIndex((m) => m.id === id);
   if (index === -1) return;
 
   const memory = { ...memories[index], trashedAt: new Date().toISOString() };
@@ -217,7 +217,7 @@ async function saveMemoryPhotos(memoryId, files, startIndex = 0) {
   return count;
 }
 
-/* ═══════════════════════ Query ══════════════════════════════ */
+// Query
 
 /**
  * Filter and sort memories.
@@ -236,12 +236,12 @@ function filterMemories(options = {}) {
   let memories = getMemories();
 
   const {
-    query     = '',
-    category  = '',
-    favOnly   = false,
+    query = '',
+    category = '',
+    favOnly = false,
     sortOrder = 'desc',
-    dateFrom  = '',
-    dateTo    = '',
+    dateFrom = '',
+    dateTo = '',
   } = options;
 
   if (query) {
@@ -284,7 +284,7 @@ function filterMemories(options = {}) {
  */
 function getOnThisDay() {
   const { getMemories } = window.RewindStorage;
-  const today   = new Date();
+  const today = new Date();
   const monthDay = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   return getMemories()
@@ -302,7 +302,7 @@ function getMemoryOfDay() {
 
   // Seed by date so it stays stable all day
   const today = new Date();
-  const seed  = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
   const index = seed % memories.length;
   return memories[index];
 }
@@ -315,12 +315,12 @@ function getStats() {
   const memories = getMemories();
 
   const totalPhotos = memories.reduce((acc, m) => acc + (m.photoCount || 0), 0);
-  const categories  = new Set(memories.map((m) => m.category).filter(Boolean));
+  const categories = new Set(memories.map((m) => m.category).filter(Boolean));
 
   return {
-    total:      memories.length,
-    photos:     totalPhotos,
-    favorites:  memories.filter((m) => m.favorite).length,
+    total: memories.length,
+    photos: totalPhotos,
+    favorites: memories.filter((m) => m.favorite).length,
     categories: categories.size,
   };
 }
